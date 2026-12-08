@@ -7,6 +7,7 @@ one per merged pull request.
 
 ## 2.15.2 - 2026-12-08
 
+- `4dd6fec` **chore: CI leaves out ShellCheck's new SC2337, which flags lines from earlier releases**
 - `d8261c4` **feat: gamescope on NVIDIA updated to 3.17.1 (package 3.17.1-1, built from the upstream release tag); PCs that have it get it with `pacman -Syu`**
 
 - **feature: gaming mode starts gamescope the way the desktop runs the display, on every GPU.** The display-mode wrapper (before: NVIDIA only) is set up by the SteamOS conversion everywhere. It now finds the display KDE saved by its EDID (a TV and a monitor that both used HDMI-A-1 no longer get each other's mode, which left a 4K120 TV at 60 Hz), reads the CVT modes KDE saves for 4K at 120 Hz, and passes `--adaptive-sync` and `--hdr-enabled` (SDR content at KDE's SDR brightness) as KDE has them for that display. Installs with an older wrapper show the conversion as an update.

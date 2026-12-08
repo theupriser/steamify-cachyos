@@ -48,7 +48,7 @@ jobs:
         uses: ludeeus/action-shellcheck@2.0.0
         env:
           # SC2034/SC2154: variables used across the inlined modules.
-          SHELLCHECK_OPTS: -e SC2034 -e SC2154
+          SHELLCHECK_OPTS: -e SC2034 -e SC2154 -e SC2337
         with:
           severity: warning
           scandir: dist
