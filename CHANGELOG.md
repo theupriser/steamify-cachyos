@@ -5,7 +5,9 @@ All notable changes, per version and per commit. Versions follow
 `steamify.sh`. Versions before 0.7.0 were numbered afterwards,
 one per merged pull request.
 
-## 2.15.2 - 2026-11-07
+## 2.15.2 - 2026-12-08
+
+- `d8261c4` **feat: gamescope on NVIDIA updated to 3.17.1 (package 3.17.1-1, built from the upstream release tag); PCs that have it get it with `pacman -Syu`**
 
 ## 2.15.1 - 2026-10-30
 
