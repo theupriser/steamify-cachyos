@@ -469,12 +469,26 @@ EOF
     # Console-like power handling, as SteamOS's powerdevilrc (mains-power
     # part; there is no battery): the power button sleeps instead of showing
     # the logout screen, and the machine never suspends on its own (e.g.
-    # during a long download). The launcher's Shut Down still shuts down.
+    # during a long download), unless the user set their own idle suspend. Shut Down still shuts down.
     kset machine powerdevilrc "AC|SuspendAndShutdown" PowerButtonAction 1
-    kset machine powerdevilrc "AC|SuspendAndShutdown" AutoSuspendAction 0
+    if own_idle_suspend; then info "Keeping your own idle suspend setting."
+    else kset machine powerdevilrc "AC|SuspendAndShutdown" AutoSuspendAction 0; fi
     kset machine powerdevilrc "AC|Display" LockBeforeTurnOffDisplay false
     reload_powerdevil
     ok "Steam Machine support on."
+}
+
+# Whether the user chose their own idle suspend, which applying Steam Machine support then leaves alone. Only the user's
+# own powerdevilrc counts. Written before by Steamify (journal): anything but its "never" is the user's, also a removed
+# key (System Settings drops a key that is set back to KDE's default). Never written: any value or timeout but "never".
+own_idle_suspend() {
+    local rc="${XDG_CONFIG_HOME:-$HOME/.config}/powerdevilrc" action timeout
+    local -a at=(--file "$rc" --group AC --group SuspendAndShutdown)
+    action="$(kreadconfig6 "${at[@]}" --key AutoSuspendAction --default unset)"
+    [[ "$action" == 0 ]] && return 1
+    grep -qF -- $'powerdevilrc\tAC|SuspendAndShutdown\tAutoSuspendAction\t' "$STATE_DIR/machine.journal" 2>/dev/null && return 0
+    timeout="$(kreadconfig6 "${at[@]}" --key AutoSuspendIdleTimeoutSec --default unset)"
+    [[ "$action" != unset || "$timeout" != unset ]]
 }
 
 machine_disable() {

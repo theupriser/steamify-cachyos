@@ -216,6 +216,7 @@ The **Steam Machine support** component, only shown on Fremont hardware
   your user the LED files, so Steam, which runs as you, can drive the bar;
 - console-like power button: it puts the machine to sleep, and it never
   suspends by itself on mains power (the launcher's Shut Down still shuts down);
+- if you set your own idle suspend (System Settings, or `powerdevilrc`), applying the item again leaves it as it is
 - installs and enables `steamos-manager`, the service Steam in gaming mode
   uses for hardware settings (fan, performance, and the HDMI-CEC settings
   when [HDMI-CEC](#hdmi-cec) is on); it recognises the Steam Machine from its
