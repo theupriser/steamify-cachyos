@@ -7,6 +7,7 @@ one per merged pull request.
 
 ## 2.15.4 - 2026-12-08
 
+- `0f6f01c` **fix: applying Steam Machine support no longer overwrites your own idle suspend setting with "never"; "never suspend" is still what it sets when you haven't chosen anything (#152)**
 ## 2.15.3 - 2026-12-08
 
 - `f516cec` **feat: new opt-in sub-option of Steam Machine support, "Wake-on-LAN from power-off": the Steam Machine starts from a full shutdown on a magic packet. The firmware declares the network card's PCIe port able to wake it only up to S4; a corrected copy of that ACPI table is loaded at boot from the initramfs (the firmware is not changed) and is removed again when the BIOS changes. Needs the BIOS's "S4/S5 Wake on LAN Support" (#151; cause found by stefanopepe in ValveSoftware/SteamOS#2735)**
