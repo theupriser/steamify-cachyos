@@ -96,9 +96,11 @@ Item {
         // turns fan control on implicitly.
         if (id === "fancontrol" && w.fancontrol) w.machine = true;
         if (id === "poweroff" && w.poweroff) w.machine = true;
-        if (id === "machine" && !w.machine) { w.fancontrol = false; w.kpin = false; w.wifi = false; w.wol = false; w.wowlan = false; }
+        if (id === "machine" && !w.machine) { w.fancontrol = false; w.kpin = false; w.wifi = false; w.wol = false; w.wolpoweroff = false; w.wowlan = false; }
         if (id === "wifi" && w.wifi) w.machine = true;
         if (id === "wol" && w.wol) w.machine = true;
+        if (id === "wolpoweroff" && w.wolpoweroff) { w.machine = true; w.wol = true; }
+        if (id === "wol" && !w.wol) w.wolpoweroff = false;
         if (id === "wowlan" && w.wowlan) { w.machine = true; w.wifi = true; }
         if (id === "wifi" && !w.wifi) w.wowlan = false;
         if (id === "kpin" && w.kpin) w.machine = true;

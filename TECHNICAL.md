@@ -617,11 +617,20 @@ setting: `ethtool -s ... wol g` and `iw phy ... wowlan enable magic-packet` are 
   (`ethernet.wake-on-lan=64`, magic packet, in a `connection-steamify-wake-on-lan` section), and nothing of
   NetworkManager's own files is edited. After writing it the item reloads NetworkManager's configuration
   (`nmcli general reload conf`) and re-applies the wired devices (`nmcli device reapply`), which doesn't drop the
-  connection. Off removes the file. It wakes the machine from **sleep** (s2idle); it does not wake it from a power-off:
-  tried on a Steam Machine with the BIOS's "S4/S5 WoL" and "S4 WoWiFi" both on, a magic packet for the wired adapter's MAC
+  connection. Off removes the file. It wakes the machine from **sleep** (s2idle); on its own it does not wake it from a power-off
+  (see "From power-off" below): tried on a Steam Machine with the BIOS's "S4/S5 WoL" and "S4 WoWiFi" both on, a magic packet for the wired adapter's MAC
   did not start it (the machine stayed off for over two minutes, a wrong-MAC packet and no packet did nothing either), while
   from sleep it woke 3 times out of 3. The link was not checked while off (is the port's light on?), and hibernate (S4) is
   untested.
+- **From power-off** (`wolpoweroff`, `lib/wake-from-poweroff.sh`, brings `wol` along). The firmware's ACPI table SSDT16
+  declares the wake states of `GPP5`, the PCIe root port of the Realtek network card, only up to S4 (`/proc/acpi/wakeup`
+  shows `GPP5 S4`), so Linux never arms the port for S5. Found by stefanopepe in ValveSoftware/SteamOS#2735.
+  `patches/steamify-acpi-s5.py` makes a copy of the firmware's own table that says S5 (the AML is walked, no fixed offset),
+  which goes into the initramfs as an ACPI table override (mkinitcpio's `acpi_override` hook); the firmware is not changed.
+  The original table and the BIOS version are kept in `/var/lib/steamify/acpi-s5`, and `steamify-acpi-s5-guard.service`
+  removes the override at boot when the BIOS version or date changed. The initramfs is rebuilt with `limine-mkinitcpio` on
+  Limine, else `mkinitcpio -P`. Offered where `GPP5` exists and doesn't already say S5. Needs the BIOS's "S4/S5 WoL" on.
+  Tested on one Steam Machine (BIOS F7F0108).
 - **Wireless** (`wowlan`) is only offered with the QCA2066 adapter and wakes from sleep only (the BIOS has an "S4 WoWiFi"
   switch for hibernate, which is untested). NetworkManager can't do it here: with the iwd backend (the Steam Machine's, in
   `99-valve-wifi-backend.conf`) it ignores `wifi.wake-on-wlan`, also set on the connection itself and after a reconnect

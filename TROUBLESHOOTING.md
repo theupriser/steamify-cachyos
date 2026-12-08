@@ -133,8 +133,9 @@ ls -l /usr/lib/systemd/system-sleep/steamify-wowlan         # and again right be
 
 Wired not `g`? Restart, or reconnect the network. Wi-Fi: `iw phy phy0 wowlan show` should say "enabled" once the Wi-Fi is
 connected (the dispatcher script turns it on then; with only the 2.14.0 or 2.14.1 hook it said "disabled" until the first sleep,
-and that first sleep did not wake on a packet: update Steamify). Test with a magic packet for the Wi-Fi adapter's MAC address. Both wake the machine from **sleep** only. A power-off doesn't work on the
-Steam Machine (tried with the BIOS's "S4/S5 WoL" on: the machine stayed off), so after a shutdown it is started with the power button. The
+and that first sleep did not wake on a packet: update Steamify). Test with a magic packet for the Wi-Fi adapter's MAC address. Wake-on-WLAN wakes the machine from **sleep** only. Wired also starts it after a shutdown with "Wake-on-LAN from
+power-off" on, the BIOS's "S4/S5 Wake on LAN Support" on and one restart after turning it on: `grep GPP5 /proc/acpi/wakeup`
+should then say `S5` (`S4` means the corrected table isn't loaded). The
 magic packet must go to the MAC address of the device that is connected.
 
 ## `pacman -Syu` (or every `pacman -S`) fails and mentions `steamify-...`

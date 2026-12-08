@@ -5,12 +5,12 @@
 
 # Menu order. Components are turned on in this order and off in reverse;
 # gaming must come first (single user builds on it).
-COMPONENTS=(gaming boot silent glyphs nvidia bigpicture nvsilent theme single launcher steamgame notify extended_controller_support vram cec cecaudio machine fancontrol poweroff wifi wol wowlan kpin hdmi bios)
+COMPONENTS=(gaming boot silent glyphs nvidia bigpicture nvsilent theme single launcher steamgame notify extended_controller_support vram cec cecaudio machine fancontrol poweroff wifi wol wolpoweroff wowlan kpin hdmi bios)
 # One-off actions rather than on/off components: never preselected, never
 # re-applied, not listed as on or off.
 ACTIONS=(bios)
 # Sub-options, shown indented under their parent and only while it's ticked.
-declare -A PARENT=([boot]=gaming [silent]=gaming [glyphs]=gaming [bigpicture]=nvidia [nvsilent]=nvidia [steamgame]=launcher [cecaudio]=cec [fancontrol]=machine [poweroff]=machine [wifi]=machine [wol]=machine [wowlan]=machine [kpin]=machine [hdmi]=machine [bios]=machine)
+declare -A PARENT=([boot]=gaming [silent]=gaming [glyphs]=gaming [bigpicture]=nvidia [nvsilent]=nvidia [steamgame]=launcher [cecaudio]=cec [fancontrol]=machine [poweroff]=machine [wifi]=machine [wol]=machine [wolpoweroff]=machine [wowlan]=machine [kpin]=machine [hdmi]=machine [bios]=machine)
 # Never preselected on a first run: booting into the desktop is a choice,
 # gamescope is the default; HDMI-CEC is opt-in (it can wake the machine or
 # upset other devices on the TV, even on SteamOS), except on a Steam Machine,
@@ -18,7 +18,7 @@ declare -A PARENT=([boot]=gaming [silent]=gaming [glyphs]=gaming [bigpicture]=nv
 # screen to confirm each step. Extended controller support builds kernel modules for
 # every installed kernel: opt-in. So are Fremont fan control and the Steam
 # Machine's Wi-Fi firmware (a firmware from SteamOS).
-NO_PRESELECT=(boot silent nvsilent cec fancontrol wifi wol wowlan kpin hdmi extended_controller_support)
+NO_PRESELECT=(boot silent nvsilent cec fancontrol wifi wol wolpoweroff wowlan kpin hdmi extended_controller_support)
 # Feature versions: the Steamify version in which what a component's enable
 # sets up last changed; set it to the new VERSION whenever you change one.
 # Each successful run records it (state "features"); a component that's on
@@ -29,7 +29,7 @@ FEATURE_BASELINE=2.1.0
 declare -A FEATURE_VERSION=(
     [gaming]=2.15.2 [boot]=2.12.1 [silent]=2.14.0 [nvidia]=2.12.0 [bigpicture]=2.10.0 [nvsilent]=2.11.0 [theme]=2.1.0 [glyphs]=2.1.0 [single]=2.13.0
     [launcher]=2.1.0 [cec]=2.14.3 [machine]=2.14.3 [fancontrol]=2.15.0 [poweroff]=2.14.3 [vram]=2.3.0 [notify]=2.5.0 [steamgame]=2.5.1 [extended_controller_support]=2.10.0
-    [kpin]=2.1.0 [hdmi]=2.1.0 [wifi]=2.14.0 [wol]=2.14.0 [wowlan]=2.14.2 [cecaudio]=2.14.1
+    [kpin]=2.1.0 [hdmi]=2.1.0 [wifi]=2.14.0 [wol]=2.14.0 [wowlan]=2.14.2 [wolpoweroff]=2.15.3 [cecaudio]=2.14.1
 )
 
 declare -A LABEL=(
@@ -54,6 +54,7 @@ declare -A LABEL=(
     [poweroff]="Power-off fix: the Steam Machine stays off after shutting down"
     [wifi]="Wi-Fi firmware from SteamOS: Wake-on-WLAN works, the Steam Machine wakes on a Wi-Fi magic packet"
     [wol]="Wake-on-LAN: the Steam Machine wakes on a magic packet over the cable"
+    [wolpoweroff]="Wake-on-LAN from power-off: the Steam Machine starts from a full shutdown on a magic packet (a firmware table patch)"
     [wowlan]="Wake-on-WLAN: the Steam Machine wakes from sleep on a magic packet over Wi-Fi"
     [kpin]="Pin the kernel to $PINNED_KERNEL_VER (untick for CachyOS's current kernel)"
     [hdmi]="HDMI refresh boost: highest refresh your HDMI display runs"
@@ -71,6 +72,7 @@ component_available() {
         cecaudio) cecaudio_available ;;
         wifi) wifi_available ;;
         wol) wol_available ;;
+        wolpoweroff) wolpoweroff_available ;;
         wowlan) wowlan_available ;;
         vram) vram_available ;;
         # Steamify in the Steam library is for gaming mode's controller: not needed for Big Picture on the desktop (NVIDIA PCs;
@@ -364,10 +366,13 @@ toggle_component() {
     # Fan control is deliberately opt-in: enabling the parent leaves it off.
     if [[ "$c" == fancontrol && "${WANTED[fancontrol]}" == 1 ]]; then WANTED[machine]=1; fi
     if [[ "$c" == poweroff && "${WANTED[poweroff]}" == 1 ]]; then WANTED[machine]=1; fi
-    if [[ "$c" == machine && "${WANTED[machine]}" == 0 ]]; then WANTED[fancontrol]=0; WANTED[kpin]=0; WANTED[bios]=0; WANTED[wifi]=0; WANTED[wol]=0; WANTED[wowlan]=0; fi
+    if [[ "$c" == machine && "${WANTED[machine]}" == 0 ]]; then WANTED[fancontrol]=0; WANTED[kpin]=0; WANTED[bios]=0; WANTED[wifi]=0; WANTED[wol]=0; WANTED[wolpoweroff]=0; WANTED[wowlan]=0; fi
     if [[ "$c" == kpin && "${WANTED[kpin]}" == 1 ]]; then WANTED[machine]=1; fi
     if [[ "$c" == wifi && "${WANTED[wifi]}" == 1 ]]; then WANTED[machine]=1; fi
     if [[ "$c" == wol && "${WANTED[wol]}" == 1 ]]; then WANTED[machine]=1; fi
+    # Starting from power-off needs Wake-on-LAN armed on the card, and goes with it.
+    if [[ "$c" == wolpoweroff && "${WANTED[wolpoweroff]}" == 1 ]]; then WANTED[machine]=1; WANTED[wol]=1; fi
+    if [[ "$c" == wol && "${WANTED[wol]}" == 0 ]]; then WANTED[wolpoweroff]=0; fi
     # Wake-on-WLAN needs the SteamOS Wi-Fi firmware: without it the machine wakes up again at once (#108).
     if [[ "$c" == wowlan && "${WANTED[wowlan]}" == 1 ]]; then WANTED[machine]=1; WANTED[wifi]=1; fi
     if [[ "$c" == wifi && "${WANTED[wifi]}" == 0 ]]; then WANTED[wowlan]=0; fi
