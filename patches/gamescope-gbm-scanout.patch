@@ -1,12 +1,12 @@
 GBM-allocated scan-out buffers for gamescope's DRM backend on NVIDIA (opt-in: gamescope_drm_gbm_scanout=1).
 Nine commits from https://github.com/farnoy/gamescope (branch nvidia-gbm-wayland: 5cf847274, ffb525cf7, 211f4ca26,
-117b593ea, 8da9459ff, cb0378edc, 4e879fbf7, 0c7fddbf3, ae7b99df3), as one diff against gamescope 3.17.0 (also applies to upstream master d175688).
+117b593ea, 8da9459ff, cb0378edc, 4e879fbf7, 0c7fddbf3, ae7b99df3), as one diff against gamescope 3.17.1.
 Upstream issue: https://github.com/ValveSoftware/gamescope/issues/2309.
 Tested on an RTX 5080 (driver 615.78.08): Steam's gaming UI is clean with it and shows artifacts without it.
 Applies with `git apply` (it ignores these lines); newer gamescope versions need a rebase.
 
 diff --git a/README.md b/README.md
-index 0f53c60..7de4241 100644
+index 67a72566..2c496e2e 100644
 --- a/README.md
 +++ b/README.md
 @@ -19,7 +19,7 @@ If running RadeonSI clients with older cards (GFX8 and below), currently have to
@@ -17,12 +17,12 @@ index 0f53c60..7de4241 100644
 +apt install meson ninja-build pkg-config cmake libpipewire-0.3-dev hwdata libx11-dev libwayland-dev libvulkan-dev libgbm-dev wayland-protocols libx11-xcb-dev libxdamage-dev libxcomposite-dev libxcursor-dev libxxf86vm-dev libxtst-dev libxres-dev libxmu-dev libxkbcommon-dev libcap-dev libsdl2-dev libavif-dev libpixman-1-dev liblcms2-dev libseat-dev libinput-dev xwayland libxcb-composite0-dev libxcb-ewmh-dev libxcb-icccm4-dev libxcb-res0-dev glslang-tools libluajit-5.1-dev libcatch2-dev
  ```
  
- Build with:
+ Dependent first (**openSUSE**):
 diff --git a/src/Backends/DRMBackend.cpp b/src/Backends/DRMBackend.cpp
-index c9034b7..56d5fd5 100644
+index 63dc86f2..e3648a7d 100644
 --- a/src/Backends/DRMBackend.cpp
 +++ b/src/Backends/DRMBackend.cpp
-@@ -55,6 +55,10 @@
+@@ -57,6 +57,10 @@
  #include "libdisplay-info/edid.h"
  #include "wlr_end.hpp"
  
@@ -33,7 +33,7 @@ index c9034b7..56d5fd5 100644
  #include "gamescope-control-protocol.h"
  
  extern int g_nPreferredOutputWidth;
-@@ -74,6 +78,19 @@ gamescope::ConVar<bool> cv_drm_debug_disable_color_range( "drm_debug_disable_col
+@@ -76,6 +80,19 @@ gamescope::ConVar<bool> cv_drm_debug_disable_color_range( "drm_debug_disable_col
  gamescope::ConVar<bool> cv_drm_debug_disable_explicit_sync( "drm_debug_disable_explicit_sync", false, "Force disable explicit sync on the DRM backend." );
  gamescope::ConVar<bool> cv_drm_debug_disable_in_fence_fd( "drm_debug_disable_in_fence_fd", false, "Force disable IN_FENCE_FD being set to avoid over-synchronization on the DRM backend." );
  
@@ -53,7 +53,7 @@ index c9034b7..56d5fd5 100644
  gamescope::ConVar<bool> cv_drm_allow_dynamic_modes_for_external_display( "drm_allow_dynamic_modes_for_external_display", false, "Allow dynamic mode/refresh rate switching for external displays." );
  
  int HackyDRMPresent( const FrameInfo_t *pFrameInfo, bool bAsync );
-@@ -112,6 +129,13 @@ struct drm_t {
+@@ -114,6 +131,13 @@ struct drm_t {
  	bool allow_modifiers;
  	struct wlr_drm_format_set formats;
  
@@ -67,7 +67,7 @@ index c9034b7..56d5fd5 100644
  	std::vector< std::unique_ptr< gamescope::CDRMPlane > > planes;
  	std::vector< std::unique_ptr< gamescope::CDRMCRTC > > crtcs;
  	std::unordered_map< uint32_t, gamescope::CDRMConnector > connectors;
-@@ -546,10 +570,11 @@ namespace gamescope
+@@ -548,10 +572,11 @@ namespace gamescope
  		~CDRMFb();
  
  		uint32_t GetFbId() const { return m_uFbId; }
@@ -80,7 +80,7 @@ index c9034b7..56d5fd5 100644
  }
  
  uint32_t g_nDRMFormat = DRM_FORMAT_INVALID;
-@@ -1562,6 +1587,28 @@ bool init_drm(struct drm_t *drm, int width, int height, int refresh)
+@@ -1572,6 +1597,28 @@ bool init_drm(struct drm_t *drm, int width, int height, int refresh)
  		drm->allow_modifiers = true;
  	}
  
@@ -109,7 +109,7 @@ index c9034b7..56d5fd5 100644
  	g_bSupportsAsyncFlips = drmGetCap(drm->fd, DRM_CAP_ATOMIC_ASYNC_PAGE_FLIP, &cap) == 0 && cap != 0;
  	if (!g_bSupportsAsyncFlips)
  		drm_log.errorf("Immediate flips are not supported by the KMS driver");
-@@ -1858,6 +1905,12 @@ void finish_drm(struct drm_t *drm)
+@@ -1882,6 +1929,12 @@ void finish_drm(struct drm_t *drm)
  	drm->crtcs.clear();
  	drm->connectors.clear();
  
@@ -122,7 +122,7 @@ index c9034b7..56d5fd5 100644
  
  	// Signal the page-flip handler thread to exit and join it so it won't be
  	// using the DRM fd while we clean it up. Closing the pipe write end
-@@ -4223,6 +4276,27 @@ namespace gamescope
+@@ -4254,6 +4307,27 @@ namespace gamescope
  			return drm_fbid_from_dmabuf( &g_DRM, pDmaBuf );
  		}
  
@@ -151,7 +151,7 @@ index c9034b7..56d5fd5 100644
  		{
  			return g_DRM.allow_modifiers;
 diff --git a/src/Backends/DeferredBackend.h b/src/Backends/DeferredBackend.h
-index 2829fdf..04242bb 100644
+index 58c1324b..fd7bb63d 100644
 --- a/src/Backends/DeferredBackend.h
 +++ b/src/Backends/DeferredBackend.h
 @@ -163,6 +163,25 @@ namespace gamescope
@@ -182,7 +182,7 @@ index 2829fdf..04242bb 100644
              return true;
 diff --git a/src/Backends/GbmScanoutBuffer.cpp b/src/Backends/GbmScanoutBuffer.cpp
 new file mode 100644
-index 0000000..401f679
+index 00000000..401f6797
 --- /dev/null
 +++ b/src/Backends/GbmScanoutBuffer.cpp
 @@ -0,0 +1,158 @@
@@ -346,7 +346,7 @@ index 0000000..401f679
 +}
 diff --git a/src/Backends/GbmScanoutBuffer.h b/src/Backends/GbmScanoutBuffer.h
 new file mode 100644
-index 0000000..9dbf3b2
+index 00000000..9dbf3b22
 --- /dev/null
 +++ b/src/Backends/GbmScanoutBuffer.h
 @@ -0,0 +1,20 @@
@@ -371,10 +371,10 @@ index 0000000..9dbf3b2
 +    std::shared_ptr<IBackendScanoutBuffer> CreateGbmScanoutBuffer( const std::shared_ptr<gbm_device> &pDevice, uint32_t uWidth, uint32_t uHeight, uint32_t uDrmFormat, std::span<const uint64_t> ulModifiers, bool bLinear );
 +}
 diff --git a/src/backend.h b/src/backend.h
-index a1546c1..fc4d919 100644
+index ed1e30b3..32b65be2 100644
 --- a/src/backend.h
 +++ b/src/backend.h
-@@ -290,6 +290,17 @@ namespace gamescope
+@@ -292,6 +292,17 @@ namespace gamescope
          virtual ~IBackendPlane() = default;
      };
  
@@ -392,7 +392,7 @@ index a1546c1..fc4d919 100644
      class CBaseBackendFb : public IBackendFb
      {
      public:
-@@ -341,6 +352,19 @@ namespace gamescope
+@@ -343,6 +354,19 @@ namespace gamescope
          // Rc manages acquire/release of buffer to/from client while imported.
          virtual OwningRc<IBackendFb> ImportDmabufToBackend( wlr_dmabuf_attributes *pDmaBuf ) = 0;
  
@@ -413,7 +413,7 @@ index a1546c1..fc4d919 100644
          virtual std::span<const uint64_t> GetSupportedModifiers( uint32_t uDrmFormat ) const = 0;
  		inline bool SupportsFormat( uint32_t uDrmFormat ) const
 diff --git a/src/meson.build b/src/meson.build
-index 498bca6..46c82f4 100644
+index a039125f..1a0f1b14 100644
 --- a/src/meson.build
 +++ b/src/meson.build
 @@ -11,6 +11,8 @@ dep_xmu = dependency('xmu')
@@ -425,9 +425,9 @@ index 498bca6..46c82f4 100644
  eis_dep = dependency('libeis-1.0', required : get_option('input_emulation'))
  
  wayland_server = dependency('wayland-server', version: '>=1.21')
-@@ -151,6 +153,11 @@ if sdl2_dep.found()
- endif
+@@ -153,6 +155,11 @@ endif
  
+ gamescope_cpp_args += '-DHAVE_SYSTEMD=@0@'.format(systemd_dep.found().to_int())
  gamescope_cpp_args += '-DHAVE_DRM=@0@'.format(drm_dep.found().to_int())
 +have_gbm = drm_dep.found() and gbm_dep.found()
 +if have_gbm
@@ -437,7 +437,7 @@ index 498bca6..46c82f4 100644
  gamescope_cpp_args += '-DHAVE_SDL2=@0@'.format(sdl2_dep.found().to_int())
  gamescope_cpp_args += '-DHAVE_AVIF=@0@'.format(avif_dep.found().to_int())
  gamescope_cpp_args += '-DHAVE_LIBCAP=@0@'.format(cap_dep.found().to_int())
-@@ -198,7 +205,7 @@ gamescope_version = configure_file(
+@@ -204,7 +211,7 @@ gamescope_version = configure_file(
      include_directories : [reshade_include, sol2_include],
      dependencies: [
        dep_wayland, dep_x11, dep_xdamage, dep_xcomposite, dep_xrender, dep_xext, dep_xfixes,
@@ -447,7 +447,7 @@ index 498bca6..46c82f4 100644
        vulkan_dep, liftoff_dep, dep_xtst, dep_xmu, cap_dep, epoll_dep, pipewire_dep, librt_dep,
        stb_dep, displayinfo_dep, openvr_dep, dep_xcursor, avif_dep, dep_xi,
 diff --git a/src/rendervulkan.cpp b/src/rendervulkan.cpp
-index 77134f2..4574782 100644
+index d411417f..d93db1fa 100644
 --- a/src/rendervulkan.cpp
 +++ b/src/rendervulkan.cpp
 @@ -2117,44 +2117,109 @@ static VkImageViewType VulkanImageTypeToViewType(VkImageType type)
@@ -914,10 +914,10 @@ index 77134f2..4574782 100644
  	bool bSuccess = pOutput->outputImages[0]->BInit( uOutputWidth, uOutputHeight, 1u, uDRMFormat, outputImageflags );
  	if ( bSuccess != true )
 diff --git a/src/rendervulkan.hpp b/src/rendervulkan.hpp
-index 3566b3f..5e2d4a0 100644
+index 13df0dc0..134ad11a 100644
 --- a/src/rendervulkan.hpp
 +++ b/src/rendervulkan.hpp
-@@ -162,7 +162,7 @@ public:
+@@ -163,7 +163,7 @@ public:
  		VkImageType imageType;
  	};
  
@@ -926,7 +926,7 @@ index 3566b3f..5e2d4a0 100644
  	bool BInitFromSwapchain( VkImage image, uint32_t width, uint32_t height, VkFormat format );
  
  	uint32_t IncRef();
-@@ -213,10 +213,18 @@ public:
+@@ -214,10 +214,18 @@ public:
  	uint32_t queueFamily = VK_QUEUE_FAMILY_IGNORED;
  
  private:
@@ -945,7 +945,7 @@ index 3566b3f..5e2d4a0 100644
  
  	uint32_t m_drmFormat = DRM_FORMAT_INVALID;
  
-@@ -254,6 +262,12 @@ private:
+@@ -255,6 +263,12 @@ private:
  	EStreamColorspace m_streamColorspace = k_EStreamColorspace_Unknown;
  
  	struct wlr_dmabuf_attributes m_dmabuf = {};
@@ -958,7 +958,7 @@ index 3566b3f..5e2d4a0 100644
  };
  
  struct vec2_t
-@@ -795,6 +809,7 @@ static inline uint32_t div_roundup(uint32_t x, uint32_t y)
+@@ -800,6 +814,7 @@ static inline uint32_t div_roundup(uint32_t x, uint32_t y)
  	VK_FUNC(GetImageMemoryRequirements) \
  	VK_FUNC(GetImageSubresourceLayout) \
  	VK_FUNC(GetMemoryFdKHR) \
@@ -967,10 +967,10 @@ index 3566b3f..5e2d4a0 100644
  	VK_FUNC(GetSemaphoreCounterValue) \
  	VK_FUNC(GetSwapchainImagesKHR) \
 diff --git a/src/steamcompmgr.cpp b/src/steamcompmgr.cpp
-index 0c2a768..b18af1a 100644
+index f3a3ea37..481c8377 100644
 --- a/src/steamcompmgr.cpp
 +++ b/src/steamcompmgr.cpp
-@@ -164,6 +164,7 @@ static lut3d_t g_tmpLut3d;
+@@ -167,6 +167,7 @@ static lut3d_t g_tmpLut3d;
  extern int g_nDynamicRefreshHz;
  
  bool g_bForceHDRSupportDebug = false;
@@ -978,7 +978,7 @@ index 0c2a768..b18af1a 100644
  extern float g_flInternalDisplayBrightnessNits;
  extern float g_flHDRItmSdrNits;
  extern float g_flHDRItmTargetNits;
-@@ -10465,13 +10466,21 @@ steamcompmgr_main(int argc, char **argv)
+@@ -10880,13 +10881,21 @@ steamcompmgr_main(int argc, char **argv)
  		// Pick our width/height for this potential frame, regardless of how it might change later
  		// At some point we might even add proper locking so we get real updates atomically instead
  		// of whatever jumble of races the below might cause over a couple of frames
@@ -1002,7 +1002,7 @@ index 0c2a768..b18af1a 100644
  			if ( g_nXWaylandCount > 1 )
  			{
 diff --git a/src/steamcompmgr.hpp b/src/steamcompmgr.hpp
-index c1d1ab0..fc7a521 100644
+index 20f5e59c..929059ec 100644
 --- a/src/steamcompmgr.hpp
 +++ b/src/steamcompmgr.hpp
 @@ -22,6 +22,7 @@ void steamcompmgr_main(int argc, char **argv);
@@ -1013,7 +1013,7 @@ index c1d1ab0..fc7a521 100644
  #include <mutex>
  #include <vector>
  #include <memory>
-@@ -45,6 +46,10 @@ static const uint32_t g_zposMuraCorrection = 5;
+@@ -46,6 +47,10 @@ static const uint32_t g_zposMuraCorrection = 6;
  extern bool g_bHDRItmEnable;
  extern bool g_bForceHDRSupportDebug;
  

@@ -21,13 +21,13 @@ GSN_PKG=steamify-gamescope-nvidia
 GSN_RELEASES="${GSN_RELEASES:-https://github.com/theupriser/steamify-gamescope-nvidia/releases}"
 # The package this Steamify release was tested with (patches/gamescope-nvidia.PKGBUILD names the same version): the
 # fallback. A new pin: the release's tag, the package's sha256, and the PKGBUILD's pkgver/pkgrel.
-GSN_VERSION=3.17.0-1
+GSN_VERSION=3.17.1-1
 # One build per CPU level, like CachyOS's repositories: generic is the one every x86-64 PC can run.
 declare -A GSN_SHA256=(
-    [generic]=ecb05969a875e2c0dfcfe78e8c50d8fb233ccfe3f5b12f29d19f403892716418
-    [v3]=04893785aebea44f1ad889772d499fd650d591ce173694af1ee448214971fa8f
-    [v4]=b9d3fe6b1f9411fb753d94258bc7208d84cbea9dc604ed09d196b80ac9a291c3
-    [znver4]=e97587b23245719c6733a8eb5754d58b8209e621394d4f00486c550bb7848bed
+    [generic]=5d0af1168902e4a2463e4f7f24aac370cb701b338ca7c33bb4cfdd07d3a08c07
+    [v3]=bd8106bb41c9fdade4a1134de346f59b8f3bc5da3c958581d88a58250efe2255
+    [v4]=eeeeafd257ce64da837daf329b1a3ccd7ea4195172fafa4a5ec186feb190c867
+    [znver4]=5d73b6398d91a57cdfa8b45d08c91ec94168c697f85ac31cf468d78e916eb559
 )
 # Where the ISO leaves a copy of the pinned package, for installs without GitHub.
 GSN_BACKUP_DIR="${GSN_BACKUP_DIR:-/usr/local/share/steamify/gamescope}"
@@ -222,15 +222,18 @@ gsn_env_disable() {
 # gamescope-session starts gamescope without a size or a refresh rate, so it takes the display's *preferred* mode, which
 # many monitors declare as 60 Hz while the desktop runs them at their highest. patches/gamescope-display-wrapper.sh (put
 # first in the gaming session's PATH by a drop-in of gamescope-session.service) starts it on the mode KDE has saved for
-# the connected display, else the biggest mode at the highest refresh rate, read at every session start.
+# the connected display, else the biggest mode at the highest refresh rate, read at every session start. It also passes
+# KDE's variable refresh rate and HDR settings for that display. On every GPU, not only NVIDIA (gaming_enable).
 GSN_DISPLAY_WRAPPER="${GSN_DISPLAY_WRAPPER:-$STEAMIFY_BIN/gamescope}"
 GSN_DISPLAY_DROPIN="${GSN_DISPLAY_DROPIN:-$HOME/.config/systemd/user/gamescope-session.service.d/steamify-display.conf}"
 
 gsn_display_status() { [[ -x "$GSN_DISPLAY_WRAPPER" && -f "$GSN_DISPLAY_DROPIN" ]]; }
 
 gsn_display_pending() {
-    # The patched gamescope is in use but the session still starts it on the display's preferred mode: a normal run sets it up.
-    gsn_package_installed && gsn_env_set && ! gsn_display_status
+    # The session still starts gamescope on the display's preferred mode, or with an older wrapper than this version's: a
+    # normal run sets it up (the conversion is on; the caller checks).
+    gsn_display_status || return 0
+    ! cmp -s <(patch_file gamescope-display-wrapper.sh) "$GSN_DISPLAY_WRAPPER"
 }
 
 gsn_display_enable() {
@@ -296,7 +299,6 @@ gsn_enable() {
     state_set gamescope_nvidia failed ""
     steamify_repo_enable || warn "Couldn't add Steamify's pacman repository: new builds of the patched gamescope won't come with pacman -Syu."
     gsn_env_enable
-    gsn_display_enable || warn "Couldn't set up the display mode for gaming mode: gamescope takes the display's preferred mode."
     ok "gamescope draws NVIDIA's picture through GBM (gamescope_drm_gbm_scanout=1) from the next gaming mode start."
 }
 
