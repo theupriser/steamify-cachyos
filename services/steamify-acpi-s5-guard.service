@@ -1,0 +1,9 @@
+[Unit]
+Description=Steamify CachyOS: take the wake-from-power-off ACPI table out when the BIOS changed
+
+[Service]
+Type=oneshot
+ExecStart=@GUARD@
+
+[Install]
+WantedBy=multi-user.target

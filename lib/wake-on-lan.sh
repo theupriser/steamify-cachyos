@@ -1,6 +1,6 @@
 #!/bin/bash
 # "Wake-on-LAN" (wol) and "Wake-on-WLAN" (wowlan) menu items, opt-in sub-options of Steam Machine support: the Steam
-# Machine wakes from sleep on a magic packet, over the cable or over Wi-Fi. Not from a power-off: tried on a Steam Machine
+# Machine wakes from sleep on a magic packet, over the cable or over Wi-Fi. Not from a power-off without lib/wake-from-poweroff.sh: tried on a Steam Machine
 # with the BIOS's "S4/S5 WoL" and "S4 WoWiFi" on, a packet for the wired adapter did not start it. Linux doesn't keep either setting by
 # itself (ethtool and `iw ... wowlan` are gone after a restart). Wired: NetworkManager sets it, as the default for every
 # connection that doesn't set its own (ethernet.wake-on-lan), in a drop-in of ours; nothing of NetworkManager's own
