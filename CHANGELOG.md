@@ -5,6 +5,8 @@ All notable changes, per version and per commit. Versions follow
 `steamify.sh`. Versions before 0.7.0 were numbered afterwards,
 one per merged pull request.
 
+## 2.15.3 - 2026-12-08
+
 ## 2.15.2 - 2026-12-08
 
 - `4dd6fec` **chore: CI leaves out ShellCheck's new SC2337, which flags lines from earlier releases**
