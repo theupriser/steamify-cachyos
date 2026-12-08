@@ -15,11 +15,11 @@
 set -uo pipefail
 
 # Release version, see CHANGELOG.md.
-VERSION=2.15.2
+VERSION=2.15.3
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-for lib in common state packages valve-repo login-manager single-user steam-desktop steam-machine steamdeck-hwmon steamdeck-hwmon-state steamdeck-hwmon-install steamdeck-hwmon-remove fremont-poweroff fremont-wifi wake-on-lan vram-booster hdmi-refresh nvidia gamescope-nvidia controllers cec cec-audio boot-session vapor-theme steamos-extras bios desktop-shortcut wizard-shortcut steam-game update-notifier first-login menu backend; do
+for lib in common state packages valve-repo login-manager single-user steam-desktop steam-machine steamdeck-hwmon steamdeck-hwmon-state steamdeck-hwmon-install steamdeck-hwmon-remove fremont-poweroff fremont-wifi wake-on-lan wake-from-poweroff vram-booster hdmi-refresh nvidia gamescope-nvidia controllers cec cec-audio boot-session vapor-theme steamos-extras bios desktop-shortcut wizard-shortcut steam-game update-notifier first-login menu backend; do
     # shellcheck source=/dev/null
     source "$SCRIPT_DIR/lib/$lib.sh"
 done
