@@ -24,6 +24,13 @@ ACPI_S5_UNIT=steamify-acpi-s5-guard.service
 
 wolpoweroff_bios() { cat /sys/class/dmi/id/bios_version /sys/class/dmi/id/bios_date 2>/dev/null | tr '\n' ' '; }
 
+# Limine (with its hash check) needs limine-mkinitcpio, which builds the initramfs and updates the boot entries; plain
+# mkinitcpio leaves them stale. Everywhere else the initramfs keeps its name, so mkinitcpio alone is enough.
+wolpoweroff_rebuild() {
+    if [[ -f /etc/default/limine ]] && command -v limine-mkinitcpio >/dev/null 2>&1; then sudo limine-mkinitcpio
+    else sudo /usr/bin/mkinitcpio -P; fi
+}
+
 wolpoweroff_status() { [[ -f "$ACPI_S5_AML" && -f "$ACPI_S5_CONF" ]]; }
 
 wolpoweroff_available() {
@@ -76,8 +83,8 @@ wolpoweroff_enable() {
     sudo systemctl enable "$ACPI_S5_UNIT" >/dev/null 2>&1
     rm -rf "$work"
 
-    info "Rebuilding the initramfs (mkinitcpio -P)..."
-    sudo mkinitcpio -P || { err "Rebuilding the initramfs failed; removing the table again."; wolpoweroff_disable; return 1; }
+    info "Rebuilding the initramfs..."
+    wolpoweroff_rebuild || { err "Rebuilding the initramfs failed; removing the table again."; wolpoweroff_disable; return 1; }
     wolpoweroff_verify || warn "Couldn't confirm the table is in the initramfs; check with: lsinitcpio --early /boot/<your initramfs> | grep acpi"
     ok "Wake-on-LAN from power-off is set up: restart once so the kernel reads the table (the BIOS's \"S4/S5 WoL\" must be on)."
 }
@@ -99,7 +106,7 @@ wolpoweroff_disable() {
         sudo rm -rf "$ACPI_S5_STATE"
         sudo rmdir /etc/initcpio/acpi_override /etc/initcpio 2>/dev/null
         sudo systemctl daemon-reload
-        command -v mkinitcpio >/dev/null 2>&1 && { sudo mkinitcpio -P || warn "Rebuilding the initramfs failed; run: sudo mkinitcpio -P"; }
+        command -v mkinitcpio >/dev/null 2>&1 && { wolpoweroff_rebuild || warn "Rebuilding the initramfs failed; run: sudo limine-mkinitcpio (Limine) or sudo mkinitcpio -P"; }
     fi
     ok "Wake-on-LAN from power-off off again (after the next restart)."
 }

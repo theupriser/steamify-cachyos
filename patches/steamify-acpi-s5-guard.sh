@@ -12,7 +12,8 @@ now="$(cat /sys/class/dmi/id/bios_version /sys/class/dmi/id/bios_date 2>/dev/nul
 echo "steamify-acpi-s5-guard: the BIOS changed ($(cat "$state/bios") -> $now): removing the wake-from-power-off table."
 rm -f @AML@ @CONF@
 rm -rf "$state"
-mkinitcpio -P || echo "steamify-acpi-s5-guard: rebuilding the initramfs failed; run 'sudo mkinitcpio -P'." >&2
+if [[ -f /etc/default/limine ]] && command -v limine-mkinitcpio >/dev/null 2>&1; then limine-mkinitcpio; else /usr/bin/mkinitcpio -P; fi ||
+    echo "steamify-acpi-s5-guard: rebuilding the initramfs failed; run limine-mkinitcpio (Limine) or mkinitcpio -P." >&2
 systemctl disable steamify-acpi-s5-guard.service >/dev/null 2>&1
 rm -f /etc/systemd/system/steamify-acpi-s5-guard.service @GUARD@
 systemctl daemon-reload
