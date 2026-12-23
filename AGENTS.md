@@ -49,9 +49,9 @@ gamescope and the Plasma desktop. Primary target: the Valve Steam Machine
   only on Fremont). Turn-on order is `COMPONENTS` order, turn-off reverse;
   `gaming` must stay first. Dependencies live in `toggle_component`.
 - **NVIDIA** (`lib/gamescope-nvidia.sh`, `lib/nvidia.sh`): since 2.12.0 the SteamOS conversion (`gaming` and its options) runs on
-  NVIDIA PCs with a patched gamescope (GBM scan-out: gamescope#2309; Steam's UI kept at the display's size), downloaded as the
+  NVIDIA PCs with a patched gamescope (GBM scan-out: gamescope#2309; Steam's UI kept at the display's size; see-through layers composited: gamescope#1964), downloaded as the
   newest release of theupriser/steamify-gamescope-nvidia, with the pinned package (`GSN_VERSION`, `GSN_SHA256`), the copy the ISO
-  leaves, and a build here (`patches/gamescope-nvidia.PKGBUILD` + the two patches) as the fallback. "Gaming on NVIDIA" (`nvidia`,
+  leaves, and a build here (`patches/gamescope-nvidia.PKGBUILD` + the three patches) as the fallback. "Gaming on NVIDIA" (`nvidia`,
   `bigpicture`, `nvsilent`) isn't offered any more (`nvidia_available`); turning the conversion on turns it off (`nvidia_swap_out`).
   Builds exist per CPU level (`gsn_cpu_variant`: znver4, v4, v3, generic; `GSN_SHA256` is a map; the installed one must pass `gsn_smoke_test`, else generic). The conversion also lists steamify-pacman-repo (`[steamify-<variant>]` in `pacman.conf`, key in `patches/`, `gsn_repo_enable`/`gsn_repo_disable`) so new builds arrive with `pacman -Syu`; `gsn_update_pending` is only the one-time "repository not listed yet" update. A new pin = the release's tag + each variant's sha256 (from `SHA256SUMS`) in `lib/gamescope-nvidia.sh` and the PKGBUILD's pkgver/pkgrel, copied from the
   repository (the patches in `patches/` must stay identical to that repository's). Steam must keep running with `-steamos3`

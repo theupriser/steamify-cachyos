@@ -373,7 +373,10 @@ and loading the NVIDIA modules early don't change it, and gamescope nested insid
 **The fix.** gamescope with GBM-allocated scan-out buffers, opt-in through the environment variable
 `gamescope_drm_gbm_scanout=1`. The patch is nine commits of [farnoy/gamescope](https://github.com/farnoy/gamescope)
 (`nvidia-gbm-wayland`). A second small patch keeps Steam's UI server (Steam with `-steamos3` asks gamescope for 1920x1080) at the
-display's size. Both are built into one package, `steamify-gamescope-nvidia` (it provides and conflicts with `gamescope`), in
+display's size. A third patch ([60plus](https://github.com/60plus/SteamOS_Nvidia_Installer)'s) composites frames with a
+see-through layer instead of blending them on hardware planes, which cures artifacts that clear when the mouse moves
+([gamescope#1964](https://github.com/ValveSoftware/gamescope/issues/1964), #161; off with
+`GAMESCOPE_NVIDIA_COMPOSITE_ALPHA=0`). All are built into one package, `steamify-gamescope-nvidia` (it provides and conflicts with `gamescope`), in
 [theupriser/steamify-gamescope-nvidia](https://github.com/theupriser/steamify-gamescope-nvidia): the patches, the PKGBUILD, and CI.
 Tested on an RTX 5080 (driver 615.78.08, 3440x1440@175): clean picture, widescreen and sharp Steam UI, Proton games start.
 Everything below is `lib/gamescope-nvidia.sh` unless named otherwise.
@@ -402,13 +405,13 @@ fails, `gsn_fail_mark` records it (state `gamescope_nvidia`, key `failed`) and s
 
 **Getting the package, and keeping it current.** gamescope changes every few weeks, so the package is downloaded, not carried.
 CI builds it in CachyOS's container, once per CPU level like CachyOS's repositories: generic, x86-64-v3, v4 and znver4, each with an
-explicit `-march` (a `-march=native` build died with SIGILL on a Ryzen) and checked for instructions beyond its level and for both
+explicit `-march` (a `-march=native` build died with SIGILL on a Ryzen) and checked for instructions beyond its level and for all
 patches. A release is `<gamescope version>-<package release>` (for example `3.17.0-1`) with `SHA256SUMS`. `gsn_cpu_variant`
 picks the build for this CPU (the dynamic loader's x86-64 level; AMD with `avx512_bf16` is znver4) and generic is the fallback.
 `gsn_fetch_package` tries, for the CPU's variant and then generic: the newest release on GitHub (if newer than the pin), the release
 Steamify was tested with (`GSN_VERSION`, hashes in `GSN_SHA256`: from GitHub, the cache, or the copy the ISO leaves in
 `/usr/local/share/steamify/gamescope`); only files with the expected sha256 count (newer releases: their `.sha256`). If nothing is
-reachable, `gsn_build_package` builds from `patches/gamescope-nvidia.PKGBUILD` and the two patches (`makepkg` as the user in
+reachable, `gsn_build_package` builds from `patches/gamescope-nvidia.PKGBUILD` and the three patches (`makepkg` as the user in
 `~/.cache/steamify`). `gsn_install_package` installs with `pacman -U --ask 4`; `gsn_smoke_test` then starts gamescope headless
 and installs the generic build instead if it doesn't start. Nothing else changes before a package is installed. The conversion also puts
 `[steamify-<variant>]` (the installed build's CPU level) into `/etc/pacman.conf`, below CachyOS's repositories, and trusts its key

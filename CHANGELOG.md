@@ -5,6 +5,9 @@ All notable changes, per version and per commit. Versions follow
 `steamify.sh`. Versions before 0.7.0 were numbered afterwards,
 one per merged pull request.
 
+## 2.15.5 - 2026-12-23
+
+- `ce051e8` **fix: NVIDIA: artifacts in gaming mode that clear when the mouse moves are fixed: gamescope (3.17.1-2) now composites a frame with a see-through layer itself instead of leaving it to the graphics card (#161; patch by 60plus, ValveSoftware/gamescope#1964). PCs that have the patched gamescope get it with `pacman -Syu`**
 ## 2.15.4 - 2026-12-08
 
 - `0f6f01c` **fix: applying Steam Machine support no longer overwrites your own idle suspend setting with "never"; "never suspend" is still what it sets when you haven't chosen anything (#152)**
