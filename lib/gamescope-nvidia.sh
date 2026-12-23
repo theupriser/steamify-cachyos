@@ -21,13 +21,13 @@ GSN_PKG=steamify-gamescope-nvidia
 GSN_RELEASES="${GSN_RELEASES:-https://github.com/theupriser/steamify-gamescope-nvidia/releases}"
 # The package this Steamify release was tested with (patches/gamescope-nvidia.PKGBUILD names the same version): the
 # fallback. A new pin: the release's tag, the package's sha256, and the PKGBUILD's pkgver/pkgrel.
-GSN_VERSION=3.17.1-1
+GSN_VERSION=3.17.1-2
 # One build per CPU level, like CachyOS's repositories: generic is the one every x86-64 PC can run.
 declare -A GSN_SHA256=(
-    [generic]=5d0af1168902e4a2463e4f7f24aac370cb701b338ca7c33bb4cfdd07d3a08c07
-    [v3]=bd8106bb41c9fdade4a1134de346f59b8f3bc5da3c958581d88a58250efe2255
-    [v4]=eeeeafd257ce64da837daf329b1a3ccd7ea4195172fafa4a5ec186feb190c867
-    [znver4]=5d73b6398d91a57cdfa8b45d08c91ec94168c697f85ac31cf468d78e916eb559
+    [generic]=7af08ff8776654b3f5d72138043ef0868f02394fd5ca03a974451d19422e4383
+    [v3]=9d37e06be1a9fab5699235087bf41e1db3507e9423684e2a92420688b85d90e4
+    [v4]=731a4426ec748a4ffde6b453eaf39afdb0606a3820a7d40a7adec1885298eed3
+    [znver4]=7ccd2436da7984ba40a053bcca39709a057598bd8b239111f097b59a4aa85ee0
 )
 # Where the ISO leaves a copy of the pinned package, for installs without GitHub.
 GSN_BACKUP_DIR="${GSN_BACKUP_DIR:-/usr/local/share/steamify/gamescope}"
@@ -135,7 +135,7 @@ gsn_smoke_test() {
 }
 
 gsn_build_package() {
-    # Last resort: builds the pinned package from the recipe and patch Steamify carries (patches/), as the user. It
+    # Last resort: builds the pinned package from the recipe and patches Steamify carries (patches/), as the user. It
     # downloads gamescope's sources (Valve's repository at the PKGBUILD's pkgver, and its submodules) and compiles them: a
     # few minutes. Prints the package's path.
     local dir cache="${XDG_CACHE_HOME:-$HOME/.cache}/steamify"
@@ -145,7 +145,8 @@ gsn_build_package() {
     mkdir -p "$cache" && dir="$(mktemp -d -p "$cache" gamescope-build.XXXXXX)" || return 1
     patch_file gamescope-nvidia.PKGBUILD > "$dir/PKGBUILD" &&
         patch_file gamescope-gbm-scanout.patch > "$dir/gamescope-gbm-scanout.patch" &&
-        patch_file gamescope-ui-native.patch > "$dir/gamescope-ui-native.patch" || {
+        patch_file gamescope-ui-native.patch > "$dir/gamescope-ui-native.patch" &&
+        patch_file gamescope-nvidia-alpha-composition.patch > "$dir/gamescope-nvidia-alpha-composition.patch" || {
         err "Couldn't write the build files." >&2
         rm -rf "$dir"; return 1
     }

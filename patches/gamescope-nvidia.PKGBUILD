@@ -2,15 +2,15 @@
 # Based on Arch Linux's gamescope PKGBUILD (Maxime Gauduin, Giancarlo Razzolini, Sven-Hendrik Haase and contributors).
 #
 # gamescope with GBM-allocated scan-out buffers for NVIDIA (opt-in: gamescope_drm_gbm_scanout=1).
-# The patches are gamescope-gbm-scanout.patch and gamescope-ui-native.patch (next to this file, applied in this order); see the
-# README for where they come from.
+# The patches are gamescope-gbm-scanout.patch, gamescope-ui-native.patch and gamescope-nvidia-alpha-composition.patch (next to
+# this file, applied in this order); see the README for where they come from.
 # UPSTREAM_VERSION (next to this file) names the gamescope tag the patches are made for.
 # The source is the upstream release tag named by pkgver.
 
 pkgname=steamify-gamescope-nvidia
 _srcname=gamescope
 pkgver=3.17.1
-pkgrel=1
+pkgrel=2
 pkgdesc='SteamOS session compositing window manager, with GBM scan-out for NVIDIA (opt-in: gamescope_drm_gbm_scanout=1)'
 arch=(x86_64)
 url=https://github.com/theupriser/steamify-gamescope-nvidia
@@ -75,6 +75,7 @@ source=(
   gamescope::git+https://github.com/ValveSoftware/gamescope.git#tag=3.17.1
   gamescope-gbm-scanout.patch
   gamescope-ui-native.patch
+  gamescope-nvidia-alpha-composition.patch
   git+https://gitlab.freedesktop.org/emersion/libdisplay-info.git
   git+https://gitlab.freedesktop.org/emersion/libliftoff.git
   git+https://github.com/ValveSoftware/openvr.git
@@ -84,6 +85,7 @@ source=(
   git+https://gitlab.freedesktop.org/wlroots/wlroots.git
 )
 b2sums=('SKIP'
+        'SKIP'
         'SKIP'
         'SKIP'
         'SKIP'
@@ -103,6 +105,8 @@ prepare() {
   git apply ../gamescope-gbm-scanout.patch
   git apply --check ../gamescope-ui-native.patch || { echo "ui-native patch does not apply to gamescope ${pkgver}" >&2; return 1; }
   git apply ../gamescope-ui-native.patch
+  git apply --check ../gamescope-nvidia-alpha-composition.patch || { echo "alpha-composition patch does not apply to gamescope ${pkgver}" >&2; return 1; }
+  git apply ../gamescope-nvidia-alpha-composition.patch
 
   meson subprojects download
 
@@ -114,9 +118,11 @@ prepare() {
 }
 
 build() {
+  # The bundled wlroots builds with -Werror, and a newer libinput adds a switch type it doesn't handle.
   arch-meson gamescope build \
     -Dforce_fallback_for=glm,stb,libdisplay-info,libliftoff,vkroots \
-    -Dpipewire=enabled
+    -Dpipewire=enabled \
+    -Dwlroots:werror=false
   meson compile -C build
 }
 
