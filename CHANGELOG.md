@@ -5,6 +5,8 @@ All notable changes, per version and per commit. Versions follow
 `steamify.sh`. Versions before 0.7.0 were numbered afterwards,
 one per merged pull request.
 
+## 2.15.5 - 2026-12-23
+
 ## 2.15.4 - 2026-12-08
 
 - `0f6f01c` **fix: applying Steam Machine support no longer overwrites your own idle suspend setting with "never"; "never suspend" is still what it sets when you haven't chosen anything (#152)**
